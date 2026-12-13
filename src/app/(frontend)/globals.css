@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #111214;
+  --color-surface: #181A1D;
+  --color-border: #26292E;
+  --color-text: #EAECEF;
+  --color-muted: #9499A3;
+  --color-accent: #38BDF8;
+}
+
+@layer base {
+  html {
+    background-color: #111214;
+    color: #EAECEF;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #111214;
+    color: #EAECEF;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(56, 189, 248, 0.2);
+    color: #EAECEF;
+  }
+}

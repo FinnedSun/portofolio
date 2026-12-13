@@ -139,7 +139,7 @@ export function SkyBanner({ locale }: SkyBannerProps) {
   }
 
   return (
-    <div className="relative z-40 border-b border-[#26292E] bg-[#111214]">
+    <div className="relative z-50 border-b border-[#26292E] bg-[#111214]">
       <div ref={bannerRef} className="relative h-[116px] w-full overflow-hidden">
         <canvas
           ref={canvasRef}
@@ -168,14 +168,14 @@ export function SkyBanner({ locale }: SkyBannerProps) {
         aria-pressed={closed}
         aria-label={locale === 'id' ? 'Tarik tali langit pixel' : 'Pull pixel sky cord'}
         title={closed ? 'Open sky (#38BDF8)' : 'Close sky (#F59E0B)'}
-        className="group absolute right-6 top-0 z-50 flex cursor-grab flex-col items-center active:cursor-grabbing sm:right-12"
+        className="group absolute right-5 top-0 z-50 flex cursor-grab flex-col items-center px-3 pb-3 active:cursor-grabbing sm:right-10"
       >
         <span
           ref={lineRef}
-          className="block h-[52px] w-[2px] border-l-2 border-dashed border-[var(--accent)] transition-colors"
+          className="block h-[56px] w-[2px] border-l-2 border-dashed border-[var(--accent)] transition-colors"
         />
-        <span className="flex h-5 w-4 items-center justify-center rounded-sm border border-[var(--accent)] bg-[#181A1D] transition-transform group-hover:translate-y-0.5">
-          <span className="h-1.5 w-1.5 bg-[var(--accent)]" />
+        <span className="flex h-6 w-5 items-center justify-center rounded-sm border border-[var(--accent)] bg-[#181A1D] shadow-sm transition-transform group-hover:translate-y-0.5">
+          <span className="h-2 w-2 bg-[var(--accent)]" />
         </span>
       </button>
     </div>

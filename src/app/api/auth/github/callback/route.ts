@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import config from '@payload-config'
 import { NextRequest, NextResponse } from 'next/server'
 import { getFieldsToSign, getPayload, jwtSign } from 'payload'
@@ -70,35 +69,10 @@ export async function GET(req: NextRequest) {
     })
   }
 
-  let sid: string | undefined
-  if (collectionConfig.auth.useSessions) {
-    sid = randomUUID()
-    const now = new Date()
-    const expiresAt = new Date(now.getTime() + collectionConfig.auth.tokenExpiration * 1000)
-    const activeSessions = (user.sessions || []).filter(
-      (s: { expiresAt: string | Date }) => new Date(s.expiresAt) > now,
-    )
-    user = await payload.update({
-      collection: 'users',
-      id: user.id,
-      data: {
-        githubUsername: ghUser.login,
-        name: ghUser.name || ghUser.login,
-        avatarUrl: ghUser.avatar_url,
-        sessions: [
-          ...activeSessions,
-          { id: sid, createdAt: now.toISOString(), expiresAt: expiresAt.toISOString() },
-        ],
-      },
-      overrideAccess: true,
-    })
-  }
-
   const fieldsToSign = getFieldsToSign({
     collectionConfig,
     email: user.email,
     user: { ...user, collection: 'users' },
-    ...(sid ? { sid } : {}),
   })
 
   const { token } = await jwtSign({

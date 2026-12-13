@@ -42,7 +42,7 @@ async function upsertByWhere(
       : await payload.create({
           collection,
           locale: 'en',
-          data: enData,
+          data: enData as never,
           overrideAccess: true,
         })
   ) as LocalizedRecordResult

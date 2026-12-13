@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+export const dynamic = 'force-dynamic'
+
 const LOCALES = ['en', 'id'] as const
 
 function buildAlternates(baseUrl: string, path: string) {

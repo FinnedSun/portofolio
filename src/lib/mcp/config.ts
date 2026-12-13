@@ -14,7 +14,7 @@ export function buildMcpPluginConfig(): MCPPluginConfig {
       articles: {
         enabled: NO_DELETE,
         description:
-          'Portfolio articles and blog posts (bilingual: pass locale "id" or "en" when creating/updating). Cover image: 1200x630 px (or 1600x900 px). Inline doc screenshots: 1280x800 px (16:10, PNG/WebP, <500 KB). To embed an uploaded media inside Lexical content, use node {"type":"upload","version":3,"relationTo":"media","value":<mediaId>}.',
+          'Portfolio articles and blog posts. MANDATORY BILINGUAL (id + en) on the SAME document id: call createArticles with locale "id" (or "en") first, then immediately call updateArticles with the returned id and the second locale. Set _status: "published", publishedAt (ISO 8601), excerpt, tags, and localized meta. Cover image: 1200x630 px (or 1600x900 px). Inline doc screenshots: 1280x800 px (16:10, PNG/WebP, <500 KB) embedded via Lexical node {"type":"upload","version":3,"relationTo":"media","value":<mediaId>}.',
       },
       projects: {
         enabled: NO_DELETE,

@@ -2,11 +2,11 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import config from '@payload-config'
 import { NextRequest, NextResponse } from 'next/server'
 import { getFieldsToSign, getPayload, jwtSign } from 'payload'
-import { OAUTH_STATE_COOKIE } from '@/app/api/auth/github/route'
 import {
   exchangeGitHubCode,
   fetchGitHubUser,
   isAllowedGitHubUser,
+  OAUTH_STATE_COOKIE,
   verifyOAuthState,
 } from '@/lib/auth/github'
 

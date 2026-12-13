@@ -1,8 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
-import { buildGitHubAuthorizeUrl } from '@/lib/auth/github'
-
-export const OAUTH_STATE_COOKIE = 'gh_oauth_state'
+import { buildGitHubAuthorizeUrl, OAUTH_STATE_COOKIE } from '@/lib/auth/github'
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.GITHUB_CLIENT_ID

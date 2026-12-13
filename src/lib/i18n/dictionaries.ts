@@ -19,6 +19,36 @@ const dictionaries = {
       copied: 'Copied',
       rights: 'All rights reserved.',
     },
+    common: {
+      fallbackBadge: 'Available in ID',
+    },
+    projects: {
+      eyebrow: 'Portfolio',
+      title: 'Projects & Case Studies',
+      subtitle:
+        'Production web platforms, cybersecurity portals, AI/ML pipelines, and government systems.',
+      backToProjects: 'Back to projects',
+      allCategories: 'All',
+      empty: 'No published projects match this filter yet.',
+      caseStudy: 'Case Study',
+      liveDemo: 'Live Demo',
+      sourceCode: 'Source Code',
+      privateRepo: 'Private Repo',
+      techStack: 'Tech Stack',
+      gallery: 'Gallery',
+      caseStudyEmpty: 'Case study details are being prepared.',
+    },
+    articles: {
+      eyebrow: 'Writing',
+      title: 'Technical Articles',
+      subtitle: 'Notes on backend architecture, AI systems, and modern web engineering.',
+      backToArticles: 'Back to articles',
+      allTags: 'All topics',
+      empty: 'No published articles match this topic yet.',
+      minRead: 'min read',
+      publishedOn: 'Published',
+      readMore: 'Read article',
+    },
     home: {
       hero: {
         viewProjects: 'View projects',
@@ -99,6 +129,36 @@ const dictionaries = {
       copyEmail: 'Salin email',
       copied: 'Tersalin',
       rights: 'Hak cipta dilindungi.',
+    },
+    common: {
+      fallbackBadge: 'Tersedia dalam EN',
+    },
+    projects: {
+      eyebrow: 'Portofolio',
+      title: 'Proyek & Studi Kasus',
+      subtitle:
+        'Platform web produksi, portal keamanan siber, pipeline AI/ML, dan sistem pemerintahan.',
+      backToProjects: 'Kembali ke proyek',
+      allCategories: 'Semua',
+      empty: 'Belum ada proyek terpublikasi untuk filter ini.',
+      caseStudy: 'Studi Kasus',
+      liveDemo: 'Demo Langsung',
+      sourceCode: 'Kode Sumber',
+      privateRepo: 'Repo Privat',
+      techStack: 'Teknologi',
+      gallery: 'Galeri',
+      caseStudyEmpty: 'Detail studi kasus sedang disiapkan.',
+    },
+    articles: {
+      eyebrow: 'Tulisan',
+      title: 'Artikel Teknis',
+      subtitle: 'Catatan seputar arsitektur backend, sistem AI, dan rekayasa web modern.',
+      backToArticles: 'Kembali ke artikel',
+      allTags: 'Semua topik',
+      empty: 'Belum ada artikel terpublikasi untuk topik ini.',
+      minRead: 'mnt baca',
+      publishedOn: 'Diterbitkan',
+      readMore: 'Baca artikel',
     },
     home: {
       hero: {

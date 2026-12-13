@@ -1,10 +1,16 @@
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
-import type { Locale } from '@/lib/i18n/locales'
+import { detectFallback, type Locale } from '@/lib/i18n/locales'
 import { SEED_SITE_SETTINGS } from '@/seed/portfolioData'
 
 export type ProjectCategory = 'fullstack' | 'ai-data' | 'government' | 'frontend'
 export type SkillCategory = 'languages-frameworks' | 'databases-tools' | 'core-competencies'
+
+export interface SeoMeta {
+  title: string | null
+  description: string | null
+  imageUrl: string | null
+}
 
 export interface SiteSettingsData {
   heroHeadline: string
@@ -35,6 +41,8 @@ export interface ProjectItem {
   coverImageUrl: string | null
   galleryUrls: string[]
   updatedAt: string | null
+  meta: SeoMeta
+  isFallback: boolean
 }
 
 export interface ExperienceItem {
@@ -86,6 +94,8 @@ export interface ArticleItem {
   readingTime: number
   publishedAt: string | null
   updatedAt: string | null
+  meta: SeoMeta
+  isFallback: boolean
 }
 
 export interface HomePageData {
@@ -137,7 +147,28 @@ function getDefaultSiteSettings(locale: Locale): SiteSettingsData {
   }
 }
 
-function mapProjectDoc(doc: Record<string, unknown>): ProjectItem {
+function mapSeoMeta(meta: unknown): SeoMeta {
+  if (!meta || typeof meta !== 'object') {
+    return { title: null, description: null, imageUrl: null }
+  }
+  const record = meta as { title?: unknown; description?: unknown; image?: unknown }
+  return {
+    title: typeof record.title === 'string' && record.title.trim() ? record.title.trim() : null,
+    description:
+      typeof record.description === 'string' && record.description.trim()
+        ? record.description.trim()
+        : null,
+    imageUrl: getMediaUrl(record.image),
+  }
+}
+
+function resolveDocFallback(doc: Record<string, unknown>, requestedLocale: Locale): boolean {
+  if (doc._localeFallback === true) return true
+  const docLocale = typeof doc.locale === 'string' ? doc.locale : undefined
+  return detectFallback(requestedLocale, docLocale, doc as { _localeFallback?: boolean })
+}
+
+function mapProjectDoc(doc: Record<string, unknown>, requestedLocale: Locale): ProjectItem {
   const rawStack = Array.isArray(doc.techStack) ? doc.techStack : []
   const rawGallery = Array.isArray(doc.gallery) ? doc.gallery : []
 
@@ -163,6 +194,8 @@ function mapProjectDoc(doc: Record<string, unknown>): ProjectItem {
       )
       .filter((url): url is string => url !== null),
     updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
+    meta: mapSeoMeta(doc.meta),
+    isFallback: resolveDocFallback(doc, requestedLocale),
   }
 }
 
@@ -177,7 +210,7 @@ function mapTagDoc(doc: unknown): TagItem | null {
   }
 }
 
-function mapArticleDoc(doc: Record<string, unknown>): ArticleItem {
+function mapArticleDoc(doc: Record<string, unknown>, requestedLocale: Locale): ArticleItem {
   const rawTags = Array.isArray(doc.tags) ? doc.tags : []
 
   return {
@@ -191,6 +224,8 @@ function mapArticleDoc(doc: Record<string, unknown>): ArticleItem {
     readingTime: typeof doc.readingTime === 'number' && doc.readingTime > 0 ? doc.readingTime : 1,
     publishedAt: typeof doc.publishedAt === 'string' ? doc.publishedAt : null,
     updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
+    meta: mapSeoMeta(doc.meta),
+    isFallback: resolveDocFallback(doc, requestedLocale),
   }
 }
 
@@ -219,7 +254,9 @@ export async function getPublishedProjects(
       depth: 1,
     })
 
-    return result.docs.map((doc) => mapProjectDoc(doc as unknown as Record<string, unknown>))
+    return result.docs.map((doc) =>
+      mapProjectDoc(doc as unknown as Record<string, unknown>, locale),
+    )
   } catch {
     return []
   }
@@ -241,7 +278,7 @@ export async function getProjectBySlug(slug: string, locale: Locale): Promise<Pr
 
     const doc = result.docs[0]
     if (!doc) return null
-    return mapProjectDoc(doc as unknown as Record<string, unknown>)
+    return mapProjectDoc(doc as unknown as Record<string, unknown>, locale)
   } catch {
     return null
   }
@@ -263,7 +300,9 @@ export async function getPublishedArticles(
       depth: 1,
     })
 
-    const mapped = result.docs.map((doc) => mapArticleDoc(doc as unknown as Record<string, unknown>))
+    const mapped = result.docs.map((doc) =>
+      mapArticleDoc(doc as unknown as Record<string, unknown>, locale),
+    )
 
     if (options?.tagSlug) {
       const filtered = mapped.filter((article) =>
@@ -294,7 +333,7 @@ export async function getArticleBySlug(slug: string, locale: Locale): Promise<Ar
 
     const doc = result.docs[0]
     if (!doc) return null
-    return mapArticleDoc(doc as unknown as Record<string, unknown>)
+    return mapArticleDoc(doc as unknown as Record<string, unknown>, locale)
   } catch {
     return null
   }
@@ -493,13 +532,13 @@ export async function getHomePageData(locale: Locale): Promise<HomePageData> {
     return {
       siteSettings,
       featuredProjects: projectsRes.docs.map((doc) =>
-        mapProjectDoc(doc as unknown as Record<string, unknown>),
+        mapProjectDoc(doc as unknown as Record<string, unknown>, locale),
       ),
       experiences,
       skills,
       certificates,
       latestArticles: articlesRes.docs.map((doc) =>
-        mapArticleDoc(doc as unknown as Record<string, unknown>),
+        mapArticleDoc(doc as unknown as Record<string, unknown>, locale),
       ),
     }
   } catch {

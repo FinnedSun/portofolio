@@ -1,5 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 
+export const OAUTH_STATE_COOKIE = 'gh_oauth_state'
+
 export interface GitHubUser {
   id: number
   login: string

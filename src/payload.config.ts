@@ -1,6 +1,8 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { buildConfig, type Plugin } from 'payload'
@@ -14,11 +16,18 @@ import { Skills } from './collections/Skills'
 import { Tags } from './collections/Tags'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
+import { buildMcpPluginConfig } from './lib/mcp/config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-const plugins: Plugin[] = []
+const plugins: Plugin[] = [
+  mcpPlugin(buildMcpPluginConfig()),
+  seoPlugin({
+    collections: ['projects', 'articles'],
+    uploadsCollection: 'media',
+  }),
+]
 
 if (process.env.NEON_STORAGE_BUCKET) {
   plugins.push(

@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
+  detectCountryFromHeaders,
   detectFallback,
+  isIndonesianTimezone,
   isSupportedLocale,
   negotiateLocale,
+  negotiateRequestLocale,
   resolveLocale,
 } from '@/lib/i18n/locales'
 
@@ -47,5 +50,38 @@ describe('locale negotiation', () => {
     expect(detectFallback('id', 'en')).toBe(true)
     expect(detectFallback('id', 'id')).toBe(false)
     expect(detectFallback('en', undefined)).toBe(false)
+  })
+
+  it('detects country from proxy geo headers', () => {
+    expect(detectCountryFromHeaders(new Headers({ 'cf-ipcountry': 'id' }))).toBe('ID')
+    expect(detectCountryFromHeaders(new Headers({ 'x-vercel-ip-country': 'US' }))).toBe('US')
+    expect(detectCountryFromHeaders(new Headers({ 'cf-ipcountry': 'XX' }))).toBeNull()
+    expect(detectCountryFromHeaders(new Headers())).toBeNull()
+  })
+
+  it('detects Indonesian timezones', () => {
+    expect(isIndonesianTimezone('Asia/Jakarta')).toBe(true)
+    expect(isIndonesianTimezone('Asia/Makassar')).toBe(true)
+    expect(isIndonesianTimezone('Asia/Jayapura')).toBe(true)
+    expect(isIndonesianTimezone('America/New_York')).toBe(false)
+    expect(isIndonesianTimezone(null)).toBe(false)
+  })
+
+  it('prioritizes cookie, then Indonesia geo country, then Accept-Language', () => {
+    expect(
+      negotiateRequestLocale({ cookieLocale: 'en', countryCode: 'ID', acceptLanguage: 'id-ID' }),
+    ).toBe('en')
+    expect(
+      negotiateRequestLocale({ countryCode: 'ID', acceptLanguage: 'en-US,en;q=0.9' }),
+    ).toBe('id')
+    expect(
+      negotiateRequestLocale({ countryCode: 'SG', acceptLanguage: 'id-ID,id;q=0.9' }),
+    ).toBe('en')
+    expect(
+      negotiateRequestLocale({ countryCode: null, acceptLanguage: 'id-ID,id;q=0.9' }),
+    ).toBe('id')
+    expect(
+      negotiateRequestLocale({ countryCode: null, acceptLanguage: 'en-US,en;q=0.9' }),
+    ).toBe('en')
   })
 })

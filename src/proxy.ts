@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { isSupportedLocale, negotiateLocale } from '@/lib/i18n/locales'
+import {
+  LOCALE_AUTO_COOKIE_NAME,
+  LOCALE_COOKIE_NAME,
+  detectCountryFromHeaders,
+  isSupportedLocale,
+  negotiateRequestLocale,
+} from '@/lib/i18n/locales'
 
 const EXCLUDED_PREFIXES = ['/admin', '/api', '/_next', '/images']
 const EXCLUDED_EXACT = new Set(['/sitemap.xml', '/robots.txt', '/llms.txt'])
@@ -20,13 +26,28 @@ export function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const locale = negotiateLocale(request.headers.get('accept-language'))
+  const cookieLocale = request.cookies.get(LOCALE_COOKIE_NAME)?.value
+  const countryCode = detectCountryFromHeaders(request.headers)
+  const locale = negotiateRequestLocale({
+    cookieLocale,
+    countryCode,
+    acceptLanguage: request.headers.get('accept-language'),
+  })
+
   const targetPath = pathname === '/' ? `/${locale}` : `/${locale}${pathname}`
   const url = request.nextUrl.clone()
   url.pathname = targetPath
   url.search = search
 
-  return NextResponse.redirect(url)
+  const response = NextResponse.redirect(url)
+  if (!cookieLocale && !countryCode) {
+    response.cookies.set(LOCALE_AUTO_COOKIE_NAME, '1', {
+      path: '/',
+      maxAge: 60,
+      sameSite: 'lax',
+    })
+  }
+  return response
 }
 
 export const config = {

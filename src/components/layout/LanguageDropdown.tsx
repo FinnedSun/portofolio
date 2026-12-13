@@ -3,7 +3,28 @@
 import { Globe } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { SUPPORTED_LOCALES, isSupportedLocale, type Locale } from '@/lib/i18n/locales'
+import {
+  LOCALE_AUTO_COOKIE_NAME,
+  LOCALE_COOKIE_NAME,
+  SUPPORTED_LOCALES,
+  isIndonesianTimezone,
+  isSupportedLocale,
+  type Locale,
+} from '@/lib/i18n/locales'
+
+function setLocaleCookie(value: Locale) {
+  document.cookie = `${LOCALE_COOKIE_NAME}=${value}; path=/; max-age=31536000; SameSite=Lax`
+}
+
+function buildLocalizedPath(pathname: string, target: Locale): string {
+  const segments = pathname.split('/')
+  if (segments[1] && isSupportedLocale(segments[1])) {
+    segments[1] = target
+  } else {
+    segments.splice(1, 0, target)
+  }
+  return segments.join('/') || `/${target}`
+}
 
 interface LanguageDropdownProps {
   locale: Locale
@@ -22,6 +43,24 @@ export function LanguageDropdown({ locale, label }: LanguageDropdownProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const cookies = document.cookie.split(';').map((c) => c.trim())
+    const hasLocaleCookie = cookies.some((c) => c.startsWith(`${LOCALE_COOKIE_NAME}=`))
+    const hasAutoFlag = cookies.some((c) => c === `${LOCALE_AUTO_COOKIE_NAME}=1`)
+
+    if (!hasAutoFlag || hasLocaleCookie) return
+
+    document.cookie = `${LOCALE_AUTO_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    if (isIndonesianTimezone(timeZone) && locale !== 'id') {
+      setLocaleCookie('id')
+      const nextPath = buildLocalizedPath(pathname, 'id')
+      router.replace(`${nextPath}${window.location.search}`)
+      return
+    }
+    setLocaleCookie(locale)
+  }, [locale, pathname, router])
+
+  useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpen(false)
@@ -33,16 +72,10 @@ export function LanguageDropdown({ locale, label }: LanguageDropdownProps) {
 
   function switchLocale(target: Locale) {
     setOpen(false)
+    setLocaleCookie(target)
     if (target === locale) return
 
-    const segments = pathname.split('/')
-    if (segments[1] && isSupportedLocale(segments[1])) {
-      segments[1] = target
-    } else {
-      segments.splice(1, 0, target)
-    }
-
-    const nextPath = segments.join('/') || `/${target}`
+    const nextPath = buildLocalizedPath(pathname, target)
     const search = typeof window !== 'undefined' ? window.location.search : ''
     router.push(`${nextPath}${search}`)
   }

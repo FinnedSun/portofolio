@@ -87,4 +87,22 @@ describe('resolveLocalizedValue & locale fallback detection', () => {
     expect(mappedFallback.title).toBe('Only EN')
     expect(mappedFallback.tags[0]?.name).toBe('AI')
   })
+
+  it('preserves single-locale Media object with id field in meta.image without mistaking it for an id locale map', () => {
+    const singleLocaleProject = {
+      id: 'proj-2',
+      slug: 'single-locale-media',
+      title: 'Single Locale Project',
+      summary: 'Summary',
+      category: 'fullstack',
+      meta: {
+        title: 'Single Locale SEO',
+        image: { id: 'media-1', url: 'https://cdn.example.com/og.png' },
+      },
+    }
+
+    const mapped = mapProjectDoc(singleLocaleProject, 'id')
+    expect(mapped.meta.imageUrl).toBe('https://cdn.example.com/og.png')
+    expect(mapped.isFallback).toBe(false)
+  })
 })

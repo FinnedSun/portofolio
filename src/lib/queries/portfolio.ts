@@ -149,8 +149,8 @@ function getDefaultSiteSettings(locale: Locale): SiteSettingsData {
 
 function isLocaleMap(value: unknown): value is Partial<Record<Locale, unknown>> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
-  if ('root' in value) return false
-  return 'en' in value || 'id' in value
+  const keys = Object.keys(value)
+  return keys.length > 0 && keys.every((k) => k === 'en' || k === 'id')
 }
 
 function isNonEmptyLocalizedValue(value: unknown): boolean {

@@ -28,7 +28,7 @@ export function ExperienceTimeline({
   dict,
 }: ExperienceTimelineProps) {
   return (
-    <div className="border-t border-[#26292E] bg-[#111214]">
+    <div className="border-t border-[#26292E]">
       <div className="mx-auto max-w-4xl px-6 py-16 md:py-20">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.5fr]">
           <div className="space-y-4">

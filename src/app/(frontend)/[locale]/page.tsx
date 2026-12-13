@@ -105,7 +105,7 @@ export default async function LocaleHomePage({
         <LatestArticles articles={data.latestArticles} locale={locale} dict={dict} />
       </RevealSection>
 
-      <RevealSection id="contact" className="border-t border-[#26292E] bg-[#111214]">
+      <RevealSection id="contact" className="border-t border-[#26292E]">
         <div className="mx-auto max-w-4xl px-6 py-16 md:py-20">
           <div className="flex flex-col justify-between gap-8 rounded-xl border border-[#26292E] bg-[#181A1D] p-8 md:flex-row md:items-center">
             <div className="space-y-2">

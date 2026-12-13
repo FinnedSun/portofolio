@@ -26,7 +26,7 @@ function formatPublishedDate(dateValue: string | null, locale: Locale): string {
 
 export function LatestArticles({ articles, locale, dict }: LatestArticlesProps) {
   return (
-    <div id="articles" className="border-t border-[#26292E] bg-[#111214]/90">
+    <div id="articles" className="border-t border-[#26292E]">
       <div className="mx-auto max-w-4xl px-6 py-16 md:py-20">
         <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">

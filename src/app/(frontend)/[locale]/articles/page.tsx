@@ -6,6 +6,7 @@ import { FallbackBadge } from '@/components/content/FallbackBadge'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 import { isSupportedLocale, type Locale } from '@/lib/i18n/locales'
 import { getAllTags, getPublishedArticles } from '@/lib/queries/portfolio'
+import { buildAlternates } from '@/lib/seo/metadata'
 
 export const revalidate = 60
 
@@ -33,11 +34,11 @@ export async function generateMetadata({
   return {
     title: dict.articles.title,
     description: dict.articles.subtitle,
-    alternates: {
-      languages: {
-        en: '/en/articles',
-        id: '/id/articles',
-      },
+    alternates: buildAlternates(locale, '/articles'),
+    openGraph: {
+      title: dict.articles.title,
+      description: dict.articles.subtitle,
+      url: `/${locale}/articles`,
     },
   }
 }

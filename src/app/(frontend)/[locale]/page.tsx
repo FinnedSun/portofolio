@@ -1,4 +1,5 @@
 import { ArrowUpRight, Mail } from 'lucide-react'
+import type { Metadata } from 'next'
 import { GitHubIcon, LinkedInIcon } from '@/components/icons/BrandIcons'
 import { notFound } from 'next/navigation'
 import { GsapProvider } from '@/components/motion/GsapProvider'
@@ -12,8 +13,42 @@ import { getDictionary } from '@/lib/i18n/dictionaries'
 import { isSupportedLocale } from '@/lib/i18n/locales'
 import { getHomePageData } from '@/lib/queries/portfolio'
 import { buildPersonJsonLd } from '@/lib/seo/jsonLd'
+import { buildAlternates } from '@/lib/seo/metadata'
 
 export const revalidate = 60
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  if (!isSupportedLocale(locale)) return {}
+  const isId = locale === 'id'
+  const title = isId
+    ? 'Rayhan Agung Maulana — Full-Stack Developer'
+    : 'Rayhan Agung Maulana — Full-Stack Developer'
+  const description = isId
+    ? 'Portofolio Full-Stack Developer: pipeline data backend, aplikasi Next.js, sistem keamanan siber, studi kasus proyek, dan artikel teknis.'
+    : 'Full-Stack Developer portfolio: backend data pipelines, Next.js applications, cybersecurity systems, project case studies, and technical articles.'
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: buildAlternates(locale),
+    openGraph: {
+      title,
+      description,
+      url: `/${locale}`,
+      locale: isId ? 'id_ID' : 'en_US',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
+  }
+}
 
 export default async function LocaleHomePage({
   params,

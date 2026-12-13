@@ -8,6 +8,7 @@ import { getDictionary } from '@/lib/i18n/dictionaries'
 import { isSupportedLocale, type Locale } from '@/lib/i18n/locales'
 import { getArticleBySlug } from '@/lib/queries/portfolio'
 import { buildArticleJsonLd } from '@/lib/seo/jsonLd'
+import { buildAlternates } from '@/lib/seo/metadata'
 
 export const revalidate = 60
 
@@ -41,15 +42,11 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: {
-      languages: {
-        en: `/en/articles/${slug}`,
-        id: `/id/articles/${slug}`,
-      },
-    },
+    alternates: buildAlternates(locale, `/articles/${slug}`),
     openGraph: {
       title,
       ...(description ? { description } : {}),
+      url: `/${locale}/articles/${slug}`,
       type: 'article',
       ...(article.publishedAt ? { publishedTime: article.publishedAt } : {}),
       ...(image ? { images: [{ url: image }] } : {}),

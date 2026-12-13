@@ -8,6 +8,7 @@ import { Header } from '@/components/layout/Header'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 import { SUPPORTED_LOCALES, isSupportedLocale, type Locale } from '@/lib/i18n/locales'
 import { isValidExternalUrl } from '@/lib/queries/portfolio'
+import { getSiteUrl } from '@/lib/seo/metadata'
 import '../globals.css'
 
 const DEFAULT_CONTACT = {
@@ -17,11 +18,22 @@ const DEFAULT_CONTACT = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: 'Rayhan Agung Maulana — Backend & AI Engineer',
+    default: 'Rayhan Agung Maulana — Full-Stack Developer',
     template: '%s · Rayhan Agung Maulana',
   },
-  description: 'Backend & AI Engineer portfolio, projects, and technical articles.',
+  description:
+    'Full-Stack Developer portfolio: backend data pipelines, Next.js applications, government cybersecurity systems, and technical articles.',
+  openGraph: {
+    type: 'website',
+    siteName: 'Rayhan Agung Maulana',
+    images: [{ url: '/images/portrait-matte.png', width: 1024, height: 1024, alt: 'Rayhan Agung Maulana' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/images/portrait-matte.png'],
+  },
 }
 
 export function generateStaticParams() {

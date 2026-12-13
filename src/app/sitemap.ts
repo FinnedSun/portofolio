@@ -11,16 +11,24 @@ function buildAlternates(baseUrl: string, path: string) {
     languages: {
       en: `${baseUrl}/en${path}`,
       id: `${baseUrl}/id${path}`,
+      'x-default': `${baseUrl}/en${path}`,
     },
   }
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
-  const entries: MetadataRoute.Sitemap = LOCALES.map((locale) => ({
-    url: `${baseUrl}/${locale}`,
-    alternates: buildAlternates(baseUrl, ''),
-  }))
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://web-production-eb453186.up.railway.app'
+  ).replace(/\/$/, '')
+  const entries: MetadataRoute.Sitemap = []
+  for (const path of ['', '/projects', '/articles']) {
+    for (const locale of LOCALES) {
+      entries.push({
+        url: `${baseUrl}/${locale}${path}`,
+        alternates: buildAlternates(baseUrl, path),
+      })
+    }
+  }
 
   try {
     const payload = await getPayload({ config })

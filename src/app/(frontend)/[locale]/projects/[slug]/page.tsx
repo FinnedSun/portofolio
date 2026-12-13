@@ -8,6 +8,7 @@ import { RichText } from '@/components/content/RichText'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 import { isSupportedLocale } from '@/lib/i18n/locales'
 import { getProjectBySlug } from '@/lib/queries/portfolio'
+import { buildAlternates } from '@/lib/seo/metadata'
 
 export const revalidate = 60
 
@@ -29,16 +30,12 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: {
-      languages: {
-        en: `/en/projects/${slug}`,
-        id: `/id/projects/${slug}`,
-      },
-    },
+    alternates: buildAlternates(locale, `/projects/${slug}`),
     openGraph: {
       title,
       description,
-      type: 'article',
+      url: `/${locale}/projects/${slug}`,
+      type: 'website',
       ...(image ? { images: [{ url: image }] } : {}),
     },
   }

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isSupportedLocale, negotiateLocale } from '@/lib/i18n/locales'
 
 const EXCLUDED_PREFIXES = ['/admin', '/api', '/_next', '/images']
-const EXCLUDED_EXACT = new Set(['/sitemap.xml', '/robots.txt'])
+const EXCLUDED_EXACT = new Set(['/sitemap.xml', '/robots.txt', '/llms.txt'])
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
@@ -30,5 +30,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!admin|api|_next|images|sitemap\\.xml|robots\\.txt|.*\\..*).*)'],
+  matcher: ['/((?!admin|api|_next|images|sitemap\\.xml|robots\\.txt|llms\\.txt|.*\\..*).*)'],
 }

@@ -147,37 +147,83 @@ function getDefaultSiteSettings(locale: Locale): SiteSettingsData {
   }
 }
 
-function mapSeoMeta(meta: unknown): SeoMeta {
+function isLocaleMap(value: unknown): value is Partial<Record<Locale, unknown>> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  if ('root' in value) return false
+  return 'en' in value || 'id' in value
+}
+
+function isNonEmptyLocalizedValue(value: unknown): boolean {
+  if (value === null || value === undefined) return false
+  if (typeof value === 'string') return value.trim().length > 0
+  if (typeof value === 'object' && 'root' in value) {
+    const root = (value as { root?: { children?: unknown[] } }).root
+    return Array.isArray(root?.children) && root.children.length > 0
+  }
+  return true
+}
+
+export function resolveLocalizedValue<T>(
+  field: unknown,
+  requestedLocale: Locale,
+): { value: T | undefined; usedFallback: boolean } {
+  if (!isLocaleMap(field)) {
+    return { value: field as T, usedFallback: false }
+  }
+
+  const primary = field[requestedLocale]
+  if (isNonEmptyLocalizedValue(primary)) {
+    return { value: primary as T, usedFallback: false }
+  }
+
+  const fallbackLocale = getFallbackLocale(requestedLocale)
+  const fallback = field[fallbackLocale]
+  if (isNonEmptyLocalizedValue(fallback)) {
+    return { value: fallback as T, usedFallback: true }
+  }
+
+  return { value: undefined, usedFallback: false }
+}
+
+function mapSeoMeta(meta: unknown, requestedLocale: Locale): SeoMeta {
   if (!meta || typeof meta !== 'object') {
     return { title: null, description: null, imageUrl: null }
   }
   const record = meta as { title?: unknown; description?: unknown; image?: unknown }
+  const title = resolveLocalizedValue<string>(record.title, requestedLocale).value
+  const description = resolveLocalizedValue<string>(record.description, requestedLocale).value
   return {
-    title: typeof record.title === 'string' && record.title.trim() ? record.title.trim() : null,
+    title: typeof title === 'string' && title.trim() ? title.trim() : null,
     description:
-      typeof record.description === 'string' && record.description.trim()
-        ? record.description.trim()
-        : null,
+      typeof description === 'string' && description.trim() ? description.trim() : null,
     imageUrl: getMediaUrl(record.image),
   }
 }
 
-function resolveDocFallback(doc: Record<string, unknown>, requestedLocale: Locale): boolean {
-  if (doc._localeFallback === true) return true
-  const docLocale = typeof doc.locale === 'string' ? doc.locale : undefined
-  return detectFallback(requestedLocale, docLocale, doc as { _localeFallback?: boolean })
-}
-
-function mapProjectDoc(doc: Record<string, unknown>, requestedLocale: Locale): ProjectItem {
+export function mapProjectDoc(
+  doc: Record<string, unknown>,
+  requestedLocale: Locale,
+): ProjectItem {
   const rawStack = Array.isArray(doc.techStack) ? doc.techStack : []
   const rawGallery = Array.isArray(doc.gallery) ? doc.gallery : []
 
+  const titleRes = resolveLocalizedValue<string>(doc.title, requestedLocale)
+  const summaryRes = resolveLocalizedValue<string>(doc.summary, requestedLocale)
+  const caseStudyRes = resolveLocalizedValue<unknown>(doc.caseStudyContent, requestedLocale)
+  const docLocale = typeof doc.locale === 'string' ? doc.locale : undefined
+  const isFallback =
+    doc._localeFallback === true ||
+    titleRes.usedFallback ||
+    summaryRes.usedFallback ||
+    caseStudyRes.usedFallback ||
+    detectFallback(requestedLocale, docLocale, doc as { _localeFallback?: boolean })
+
   return {
     id: String(doc.id ?? ''),
-    title: String(doc.title ?? ''),
+    title: String(titleRes.value ?? ''),
     slug: String(doc.slug ?? ''),
-    summary: String(doc.summary ?? ''),
-    caseStudyContent: doc.caseStudyContent ?? null,
+    summary: String(summaryRes.value ?? ''),
+    caseStudyContent: caseStudyRes.value ?? null,
     featured: Boolean(doc.featured),
     displayOrder: typeof doc.displayOrder === 'number' ? doc.displayOrder : 0,
     category: (doc.category as ProjectCategory) ?? 'fullstack',
@@ -194,38 +240,58 @@ function mapProjectDoc(doc: Record<string, unknown>, requestedLocale: Locale): P
       )
       .filter((url): url is string => url !== null),
     updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
-    meta: mapSeoMeta(doc.meta),
-    isFallback: resolveDocFallback(doc, requestedLocale),
+    meta: mapSeoMeta(doc.meta, requestedLocale),
+    isFallback,
   }
 }
 
-function mapTagDoc(doc: unknown): TagItem | null {
+function mapTagDoc(doc: unknown, requestedLocale: Locale): TagItem | null {
   if (!doc || typeof doc !== 'object') return null
   const record = doc as { id?: unknown; name?: unknown; slug?: unknown }
-  if (typeof record.name !== 'string' || typeof record.slug !== 'string') return null
+  const resolvedName = resolveLocalizedValue<string>(record.name, requestedLocale).value
+  if (typeof resolvedName !== 'string' || typeof record.slug !== 'string') return null
   return {
     id: String(record.id ?? ''),
-    name: record.name,
+    name: resolvedName,
     slug: record.slug,
   }
 }
 
-function mapArticleDoc(doc: Record<string, unknown>, requestedLocale: Locale): ArticleItem {
+export function mapArticleDoc(
+  doc: Record<string, unknown>,
+  requestedLocale: Locale,
+): ArticleItem {
   const rawTags = Array.isArray(doc.tags) ? doc.tags : []
+
+  const titleRes = resolveLocalizedValue<string>(doc.title, requestedLocale)
+  const excerptRes = resolveLocalizedValue<string>(doc.excerpt, requestedLocale)
+  const contentRes = resolveLocalizedValue<unknown>(doc.content, requestedLocale)
+  const docLocale = typeof doc.locale === 'string' ? doc.locale : undefined
+  const isFallback =
+    doc._localeFallback === true ||
+    titleRes.usedFallback ||
+    excerptRes.usedFallback ||
+    contentRes.usedFallback ||
+    detectFallback(requestedLocale, docLocale, doc as { _localeFallback?: boolean })
 
   return {
     id: String(doc.id ?? ''),
-    title: String(doc.title ?? ''),
+    title: String(titleRes.value ?? ''),
     slug: String(doc.slug ?? ''),
-    excerpt: typeof doc.excerpt === 'string' && doc.excerpt.trim() ? doc.excerpt : null,
-    content: doc.content ?? null,
+    excerpt:
+      typeof excerptRes.value === 'string' && excerptRes.value.trim()
+        ? excerptRes.value
+        : null,
+    content: contentRes.value ?? null,
     coverImageUrl: getMediaUrl(doc.coverImage),
-    tags: rawTags.map(mapTagDoc).filter((tag): tag is TagItem => tag !== null),
+    tags: rawTags
+      .map((tag) => mapTagDoc(tag, requestedLocale))
+      .filter((tag): tag is TagItem => tag !== null),
     readingTime: typeof doc.readingTime === 'number' && doc.readingTime > 0 ? doc.readingTime : 1,
     publishedAt: typeof doc.publishedAt === 'string' ? doc.publishedAt : null,
     updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
-    meta: mapSeoMeta(doc.meta),
-    isFallback: resolveDocFallback(doc, requestedLocale),
+    meta: mapSeoMeta(doc.meta, requestedLocale),
+    isFallback,
   }
 }
 
@@ -246,8 +312,7 @@ export async function getPublishedProjects(
 
     const result = await payload.find({
       collection: 'projects',
-      locale,
-      fallbackLocale: getFallbackLocale(locale),
+      locale: 'all',
       where: conditions.length === 1 ? conditions[0] : { and: conditions },
       sort: 'displayOrder',
       limit: options?.limit ?? 50,
@@ -267,8 +332,7 @@ export async function getProjectBySlug(slug: string, locale: Locale): Promise<Pr
     const payload = await getPayload({ config })
     const result = await payload.find({
       collection: 'projects',
-      locale,
-      fallbackLocale: getFallbackLocale(locale),
+      locale: 'all',
       where: {
         and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }],
       },
@@ -292,8 +356,7 @@ export async function getPublishedArticles(
     const payload = await getPayload({ config })
     const result = await payload.find({
       collection: 'articles',
-      locale,
-      fallbackLocale: getFallbackLocale(locale),
+      locale: 'all',
       where: { _status: { equals: 'published' } },
       sort: '-publishedAt',
       limit: options?.tagSlug ? 100 : (options?.limit ?? 50),
@@ -322,8 +385,7 @@ export async function getArticleBySlug(slug: string, locale: Locale): Promise<Ar
     const payload = await getPayload({ config })
     const result = await payload.find({
       collection: 'articles',
-      locale,
-      fallbackLocale: getFallbackLocale(locale),
+      locale: 'all',
       where: {
         and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }],
       },
@@ -352,7 +414,7 @@ export async function getAllTags(locale: Locale): Promise<TagItem[]> {
     })
 
     return result.docs
-      .map((doc) => mapTagDoc(doc))
+      .map((doc) => mapTagDoc(doc, locale))
       .filter((tag): tag is TagItem => tag !== null)
   } catch {
     return []

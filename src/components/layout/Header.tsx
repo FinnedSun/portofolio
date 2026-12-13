@@ -23,8 +23,11 @@ export function Header({ locale, dict }: HeaderProps) {
           href={`/${locale}`}
           className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#EAECEF] transition-colors hover:text-[#38BDF8]"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#26292E] bg-[#181A1D] font-mono text-xs font-semibold text-[#38BDF8]">
-            RA
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#26292E] bg-[#181A1D] p-1.5 text-[#38BDF8]">
+            <svg viewBox="0 0 256 256" fill="currentColor" className="h-full w-full" aria-hidden="true">
+              <path d="M 32 152 A 96 96 0 0 1 224 152 Z" />
+              <rect x="32" y="180" width="192" height="32" rx="4" />
+            </svg>
           </span>
           <span className="hidden sm:inline">Rayhan Agung</span>
         </Link>

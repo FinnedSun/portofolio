@@ -1,6 +1,16 @@
 import { timingSafeEqual } from 'node:crypto'
+import type { NextRequest } from 'next/server'
 
 export const OAUTH_STATE_COOKIE = 'gh_oauth_state'
+
+export function getRequestOrigin(req: NextRequest): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '')
+  if (configured) return configured
+  const proto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https'
+  const host = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim() || req.headers.get('host')
+  if (host) return `${proto}://${host}`
+  return req.nextUrl.origin
+}
 
 export interface GitHubUser {
   id: number

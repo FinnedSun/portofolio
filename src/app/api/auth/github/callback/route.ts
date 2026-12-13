@@ -4,6 +4,7 @@ import { getFieldsToSign, getPayload, jwtSign } from 'payload'
 import {
   exchangeGitHubCode,
   fetchGitHubUser,
+  getRequestOrigin,
   isAllowedGitHubUser,
   OAUTH_STATE_COOKIE,
   verifyOAuthState,
@@ -32,7 +33,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'GitHub OAuth is not configured' }, { status: 500 })
   }
 
-  const redirectUri = `${req.nextUrl.origin}/api/auth/github/callback`
+  const origin = getRequestOrigin(req)
+  const redirectUri = `${origin}/api/auth/github/callback`
   const accessToken = await exchangeGitHubCode(code, clientId, clientSecret, redirectUri)
   const ghUser = await fetchGitHubUser(accessToken)
 
@@ -82,7 +84,7 @@ export async function GET(req: NextRequest) {
   })
 
   const cookieName = `${payload.config.cookiePrefix || 'payload'}-token`
-  const response = NextResponse.redirect(`${req.nextUrl.origin}/admin`)
+  const response = NextResponse.redirect(`${origin}/admin`)
   response.cookies.delete(OAUTH_STATE_COOKIE)
   response.cookies.set(cookieName, token, {
     httpOnly: true,

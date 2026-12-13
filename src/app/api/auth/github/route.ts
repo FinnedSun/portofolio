@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
-import { buildGitHubAuthorizeUrl, OAUTH_STATE_COOKIE } from '@/lib/auth/github'
+import { buildGitHubAuthorizeUrl, getRequestOrigin, OAUTH_STATE_COOKIE } from '@/lib/auth/github'
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.GITHUB_CLIENT_ID
@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   }
 
   const state = randomBytes(32).toString('hex')
-  const redirectUri = `${req.nextUrl.origin}/api/auth/github/callback`
+  const redirectUri = `${getRequestOrigin(req)}/api/auth/github/callback`
   const authorizeUrl = buildGitHubAuthorizeUrl(clientId, redirectUri, state)
 
   const response = NextResponse.redirect(authorizeUrl)

@@ -11,13 +11,25 @@ const NO_DELETE = {
 export function buildMcpPluginConfig(): MCPPluginConfig {
   return {
     collections: {
-      articles: { enabled: NO_DELETE, description: 'Portfolio articles and blog posts' },
-      projects: { enabled: NO_DELETE, description: 'Portfolio projects and case studies' },
+      articles: {
+        enabled: NO_DELETE,
+        description:
+          'Portfolio articles and blog posts. Cover image: 1200x630 px (or 1600x900 px). Inline doc screenshots: 1280x800 px (16:10, PNG/WebP, <500 KB).',
+      },
+      projects: {
+        enabled: NO_DELETE,
+        description:
+          'Portfolio projects and case studies. Cover image (rendered 16:10): 1280x800 px or 1600x1000 px (PNG/WebP).',
+      },
       tags: { enabled: NO_DELETE, description: 'Article and project tags' },
       skills: { enabled: NO_DELETE, description: 'Technical skills' },
       certificates: { enabled: NO_DELETE, description: 'Certifications and credentials' },
       experiences: { enabled: NO_DELETE, description: 'Work experiences' },
-      media: { enabled: NO_DELETE, description: 'Uploaded media assets' },
+      media: {
+        enabled: NO_DELETE,
+        description:
+          'Uploaded media metadata. Use uploadMedia tool for binary uploads (recommended: 1280x800 px 16:10 for screenshots/projects, 1200x630 px for article covers, PNG/WebP <500 KB).',
+      },
     },
     globals: {
       'site-settings': {

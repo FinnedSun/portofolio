@@ -113,7 +113,7 @@ async function fetchRemoteBuffer(rawUrl: string): Promise<{ buffer: Buffer; cont
 export const uploadMediaTool = {
   name: 'uploadMedia',
   description:
-    'Upload a binary image, video, or PDF file to Payload Media storage (Neon Object Storage) from base64 data (or data URI) or a public http/https URL, and return the created media ID and URL.',
+    'Upload a binary image, video, or PDF file to Payload Media storage (Neon Object Storage) from base64 data (or data URI) or a public http/https URL, and return the created media ID and URL. Recommended image sizes: Article cover/OG = 1200x630 px (or 1600x900 px); Inline article documentation screenshots = 1280x800 px (16:10, or 1440x900 px, max height <= 1600 px — avoid full-page tall captures); Project cover (aspect-16/10) = 1280x800 px or 1600x1000 px; Mobile UI screenshot = 390x844 px (or 780x1688 px). Prefer PNG or WebP under 500 KB (max 10 MB).',
   parameters: {
     filename: z.string().min(1).describe('Target filename with extension, e.g. screenshot.png'),
     alt: z.string().min(1).describe('Accessible alt text for the media asset'),

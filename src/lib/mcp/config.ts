@@ -1,4 +1,5 @@
 import type { MCPPluginConfig } from '@payloadcms/plugin-mcp'
+import { uploadMediaTool } from './uploadMediaTool'
 
 const NO_DELETE = {
   find: true,
@@ -23,6 +24,9 @@ export function buildMcpPluginConfig(): MCPPluginConfig {
         enabled: { find: true, update: true },
         description: 'Global portfolio site settings',
       },
+    },
+    mcp: {
+      tools: [uploadMediaTool],
     },
   }
 }

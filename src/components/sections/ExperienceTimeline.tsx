@@ -17,6 +17,7 @@ function formatMonthYear(dateValue: string | null, locale: Locale): string {
   return new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-US', {
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(date)
 }
 

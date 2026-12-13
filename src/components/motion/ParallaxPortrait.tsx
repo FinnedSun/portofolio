@@ -57,7 +57,7 @@ export function ParallaxPortrait({ src, alt, className = '' }: ParallaxPortraitP
       ref={containerRef}
       className={`relative aspect-[4/5] w-full max-w-[320px] overflow-hidden rounded-xl border border-[#26292E] bg-[#181A1D] ${className}`}
     >
-      <div ref={imageWrapRef} className="relative h-full w-full scale-105 will-change-transform">
+      <div ref={imageWrapRef} className="relative h-full w-full scale-110 will-change-transform">
         <Image
           src={src}
           alt={alt}

@@ -18,6 +18,7 @@ function formatPublishedDate(dateValue: string | null, locale: Locale): string {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(date)
 }
 

@@ -18,12 +18,12 @@ export function Header({ locale, dict }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#26292E] bg-[#111214]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-6">
         <Link
           href={`/${locale}`}
-          className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#EAECEF] transition-colors hover:text-[#38BDF8]"
+          className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[#EAECEF] transition-colors hover:text-[var(--accent)]"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#26292E] bg-[#181A1D] p-1.5 text-[#38BDF8]">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#26292E] bg-[#181A1D] p-1.5 text-[var(--accent)] transition-colors">
             <svg viewBox="0 0 256 256" fill="currentColor" className="h-full w-full" aria-hidden="true">
               <path d="M 32 152 A 96 96 0 0 1 224 152 Z" />
               <rect x="32" y="180" width="192" height="32" rx="4" />

@@ -5,6 +5,8 @@ import { getPayload } from 'payload'
 import type { ReactNode } from 'react'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
+import { PixelCursorTrail } from '@/components/motion/PixelCursorTrail'
+import { SkyBanner } from '@/components/motion/SkyBanner'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 import { SUPPORTED_LOCALES, isSupportedLocale, type Locale } from '@/lib/i18n/locales'
 import { isValidExternalUrl } from '@/lib/queries/portfolio'
@@ -80,9 +82,19 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap"
+        />
+      </head>
       <body className="flex min-h-screen flex-col bg-[#111214] text-[#EAECEF] antialiased">
+        <PixelCursorTrail />
+        <SkyBanner locale={locale} />
         <Header locale={locale} dict={dict} />
-        <main className="flex-1">{children}</main>
+        <main className="relative z-10 flex-1">{children}</main>
         <Footer
           dict={dict}
           email={contact.email}

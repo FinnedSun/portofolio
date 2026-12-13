@@ -4,6 +4,7 @@ import { GitHubIcon, LinkedInIcon } from '@/components/icons/BrandIcons'
 import { notFound } from 'next/navigation'
 import { GsapProvider } from '@/components/motion/GsapProvider'
 import { RevealSection } from '@/components/motion/RevealSection'
+import { SectionRail } from '@/components/motion/SectionRail'
 import { ExperienceTimeline } from '@/components/sections/ExperienceTimeline'
 import { Hero } from '@/components/sections/Hero'
 import { LatestArticles } from '@/components/sections/LatestArticles'
@@ -68,6 +69,7 @@ export default async function LocaleHomePage({
 
   return (
     <GsapProvider>
+      <SectionRail locale={locale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -104,7 +106,7 @@ export default async function LocaleHomePage({
       </RevealSection>
 
       <RevealSection className="border-t border-[#26292E] bg-[#111214]">
-        <div className="mx-auto max-w-5xl px-6 py-16 md:py-20">
+        <div className="mx-auto max-w-4xl px-6 py-16 md:py-20">
           <div className="flex flex-col justify-between gap-8 rounded-xl border border-[#26292E] bg-[#181A1D] p-8 md:flex-row md:items-center">
             <div className="space-y-2">
               <p className="font-mono text-xs uppercase tracking-widest text-[#38BDF8]">

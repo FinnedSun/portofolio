@@ -27,7 +27,7 @@ export function Footer({ dict, email, linkedinUrl, githubUrl }: FooterProps) {
 
   return (
     <footer id="contact" className="border-t border-[#26292E] bg-[#111214]">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <p className="text-sm font-medium text-[#EAECEF]">Rayhan Agung Maulana</p>
           <p className="text-xs text-[#9499A3]">

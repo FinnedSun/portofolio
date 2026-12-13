@@ -64,7 +64,7 @@ export default async function ArticlesPage({
   ])
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-16 md:py-20">
+    <div className="mx-auto max-w-4xl px-6 py-16 md:py-20">
       <div className="mb-10 space-y-3">
         <p className="font-mono text-xs uppercase tracking-widest text-[#38BDF8]">
           {dict.articles.eyebrow}

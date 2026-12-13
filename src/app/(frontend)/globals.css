@@ -7,6 +7,17 @@
   --color-text: #EAECEF;
   --color-muted: #9499A3;
   --color-accent: #38BDF8;
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --accent: #38BDF8;
+}
+
+html[data-sky="closed"] {
+  --accent: #F59E0B;
 }
 
 @layer base {
@@ -20,12 +31,33 @@
   body {
     background-color: #111214;
     color: #EAECEF;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background-image:
+      linear-gradient(to right, rgba(38, 41, 46, 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(38, 41, 46, 0.35) 1px, transparent 1px);
+    background-size: 48px 48px;
   }
 
   ::selection {
-    background-color: rgba(56, 189, 248, 0.2);
+    background-color: rgba(56, 189, 248, 0.22);
     color: #EAECEF;
   }
+}
+
+.pixel-tape {
+  position: absolute;
+  top: -6px;
+  left: 24px;
+  width: 48px;
+  height: 12px;
+  background-color: var(--accent);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.font-editorial-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
 }

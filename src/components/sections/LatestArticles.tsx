@@ -1,6 +1,7 @@
 import { ArrowRight, Clock } from 'lucide-react'
 import Link from 'next/link'
 import { FallbackBadge } from '@/components/content/FallbackBadge'
+import { PixelHoverCard } from '@/components/motion/PixelHoverCard'
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/locales'
 import type { ArticleItem } from '@/lib/queries/portfolio'
@@ -25,11 +26,11 @@ function formatPublishedDate(dateValue: string | null, locale: Locale): string {
 
 export function LatestArticles({ articles, locale, dict }: LatestArticlesProps) {
   return (
-    <div className="border-t border-[#26292E] bg-[#111214]">
-      <div className="mx-auto max-w-5xl px-6 py-16 md:py-20">
+    <div id="articles" className="border-t border-[#26292E] bg-[#111214]/90">
+      <div className="mx-auto max-w-4xl px-6 py-16 md:py-20">
         <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#38BDF8]">
+            <p className="font-mono text-xs uppercase tracking-widest text-[var(--accent)]">
               {dict.home.articles.eyebrow}
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-[#EAECEF] sm:text-3xl">
@@ -59,9 +60,9 @@ export function LatestArticles({ articles, locale, dict }: LatestArticlesProps) 
               const published = formatPublishedDate(article.publishedAt, locale)
 
               return (
-                <article
+                <PixelHoverCard
                   key={article.id}
-                  className="group flex flex-col justify-between rounded-xl border border-[#26292E] bg-[#181A1D] p-6 transition-colors hover:border-[#38BDF8]/40"
+                  className="group flex h-full flex-col justify-between p-6"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#9499A3]">
@@ -103,13 +104,13 @@ export function LatestArticles({ articles, locale, dict }: LatestArticlesProps) 
 
                     <Link
                       href={`/${locale}/articles/${article.slug}`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#EAECEF] transition-colors hover:text-[#38BDF8]"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#EAECEF] transition-colors hover:text-[var(--accent)]"
                     >
                       <span>{dict.home.articles.readMore}</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
-                </article>
+                </PixelHoverCard>
               )
             })}
           </div>

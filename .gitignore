@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Testing & Build
+coverage/
+*.tsbuildinfo
+
+# OS & Local Tooling
+.DS_Store
+.superpowers/

@@ -1,4 +1,5 @@
-import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react'
+import { ArrowUpRight, Mail } from 'lucide-react'
+import { GitHubIcon, LinkedInIcon } from '@/components/icons/BrandIcons'
 import { notFound } from 'next/navigation'
 import { GsapProvider } from '@/components/motion/GsapProvider'
 import { RevealSection } from '@/components/motion/RevealSection'
@@ -97,7 +98,7 @@ export default async function LocaleHomePage({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#26292E] bg-[#111214] px-3.5 py-2.5 text-sm font-medium text-[#EAECEF] transition-colors hover:border-[#38BDF8]/60 hover:text-[#38BDF8]"
               >
-                <Linkedin className="h-4 w-4 text-[#9499A3]" aria-hidden="true" />
+                <LinkedInIcon className="h-4 w-4 text-[#9499A3]" aria-hidden="true" />
                 <span>{dict.home.contact.linkedinCta}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-[#9499A3]" aria-hidden="true" />
               </a>
@@ -108,7 +109,7 @@ export default async function LocaleHomePage({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#26292E] bg-[#111214] px-3.5 py-2.5 text-sm font-medium text-[#EAECEF] transition-colors hover:border-[#38BDF8]/60 hover:text-[#38BDF8]"
               >
-                <Github className="h-4 w-4 text-[#9499A3]" aria-hidden="true" />
+                <GitHubIcon className="h-4 w-4 text-[#9499A3]" aria-hidden="true" />
                 <span>{dict.home.contact.githubCta}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-[#9499A3]" aria-hidden="true" />
               </a>

@@ -1,6 +1,7 @@
 'use client'
 
-import { Check, Copy, Github, Linkedin, Mail } from 'lucide-react'
+import { Check, Copy, Mail } from 'lucide-react'
+import { GitHubIcon, LinkedInIcon } from '@/components/icons/BrandIcons'
 import { useState } from 'react'
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 
@@ -68,7 +69,7 @@ export function Footer({ dict, email, linkedinUrl, githubUrl }: FooterProps) {
             aria-label="LinkedIn"
             className="inline-flex items-center gap-1.5 rounded-md border border-[#26292E] bg-[#181A1D] px-2.5 py-1.5 text-xs text-[#9499A3] transition-colors hover:border-[#38BDF8]/60 hover:text-[#EAECEF]"
           >
-            <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
+            <LinkedInIcon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>LinkedIn</span>
           </a>
 
@@ -79,7 +80,7 @@ export function Footer({ dict, email, linkedinUrl, githubUrl }: FooterProps) {
             aria-label="GitHub"
             className="inline-flex items-center gap-1.5 rounded-md border border-[#26292E] bg-[#181A1D] px-2.5 py-1.5 text-xs text-[#9499A3] transition-colors hover:border-[#38BDF8]/60 hover:text-[#EAECEF]"
           >
-            <Github className="h-3.5 w-3.5" aria-hidden="true" />
+            <GitHubIcon className="h-3.5 w-3.5" aria-hidden="true" />
             <span>GitHub</span>
           </a>
         </div>

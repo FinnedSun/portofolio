@@ -4,7 +4,7 @@ import { isSupportedLocale, negotiateLocale } from '@/lib/i18n/locales'
 const EXCLUDED_PREFIXES = ['/admin', '/api', '/_next', '/images']
 const EXCLUDED_EXACT = new Set(['/sitemap.xml', '/robots.txt'])
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
 
   if (

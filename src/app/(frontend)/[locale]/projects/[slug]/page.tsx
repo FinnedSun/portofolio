@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowUpRight, Github, Lock } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Lock } from 'lucide-react'
+import { GitHubIcon } from '@/components/icons/BrandIcons'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -113,7 +114,7 @@ export default async function ProjectDetailPage({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-md border border-[#26292E] bg-[#181A1D] px-4 py-2 text-sm font-medium text-[#EAECEF] transition-colors hover:border-[#38BDF8]/60 hover:text-[#38BDF8]"
               >
-                <Github className="h-4 w-4 text-[#9499A3]" aria-hidden="true" />
+                <GitHubIcon className="h-4 w-4 text-[#9499A3]" aria-hidden="true" />
                 <span>{dict.projects.sourceCode}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-[#9499A3]" aria-hidden="true" />
               </a>

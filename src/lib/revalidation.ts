@@ -8,7 +8,7 @@ import type {
 export function revalidatePortfolioPaths(tags: string[]): void {
   try {
     for (const tag of tags) {
-      revalidateTag(tag)
+      revalidateTag(tag, 'max')
     }
     revalidatePath('/', 'layout')
   } catch {

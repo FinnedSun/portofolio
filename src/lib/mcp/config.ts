@@ -14,12 +14,12 @@ export function buildMcpPluginConfig(): MCPPluginConfig {
       articles: {
         enabled: NO_DELETE,
         description:
-          'Portfolio articles and blog posts. Cover image: 1200x630 px (or 1600x900 px). Inline doc screenshots: 1280x800 px (16:10, PNG/WebP, <500 KB).',
+          'Portfolio articles and blog posts (bilingual: pass locale "id" or "en" when creating/updating). Cover image: 1200x630 px (or 1600x900 px). Inline doc screenshots: 1280x800 px (16:10, PNG/WebP, <500 KB). To embed an uploaded media inside Lexical content, use node {"type":"upload","version":3,"relationTo":"media","value":<mediaId>}.',
       },
       projects: {
         enabled: NO_DELETE,
         description:
-          'Portfolio projects and case studies. Cover image (rendered 16:10): 1280x800 px or 1600x1000 px (PNG/WebP).',
+          'Portfolio projects and case studies (bilingual: pass locale "id" or "en"). Cover image (rendered 16:10): 1280x800 px or 1600x1000 px (PNG/WebP).',
       },
       tags: { enabled: NO_DELETE, description: 'Article and project tags' },
       skills: { enabled: NO_DELETE, description: 'Technical skills' },

@@ -33,6 +33,7 @@ describe('resolveLocalizedValue & locale fallback detection', () => {
       meta: {
         title: { en: 'SEO Title' },
         description: { en: 'SEO Desc' },
+        image: { en: { url: 'https://cdn.example.com/og-en.png' }, id: null },
       },
     }
 
@@ -40,12 +41,14 @@ describe('resolveLocalizedValue & locale fallback detection', () => {
     expect(enMapped.isFallback).toBe(false)
     expect(enMapped.title).toBe('Zero Trust Portal')
     expect(enMapped.meta.title).toBe('SEO Title')
+    expect(enMapped.meta.imageUrl).toBe('https://cdn.example.com/og-en.png')
 
     const idMapped = mapProjectDoc(rawProject, 'id')
     expect(idMapped.isFallback).toBe(true)
     expect(idMapped.title).toBe('Zero Trust Portal')
     expect(idMapped.summary).toBe('Cybersecurity platform.')
     expect(idMapped.meta.title).toBe('SEO Title')
+    expect(idMapped.meta.imageUrl).toBe('https://cdn.example.com/og-en.png')
   })
 
   it('marks translated locale:all article doc as isFallback=false and untranslated as isFallback=true', () => {

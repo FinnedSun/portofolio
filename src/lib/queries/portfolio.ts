@@ -192,11 +192,12 @@ function mapSeoMeta(meta: unknown, requestedLocale: Locale): SeoMeta {
   const record = meta as { title?: unknown; description?: unknown; image?: unknown }
   const title = resolveLocalizedValue<string>(record.title, requestedLocale).value
   const description = resolveLocalizedValue<string>(record.description, requestedLocale).value
+  const image = resolveLocalizedValue<unknown>(record.image, requestedLocale).value
   return {
     title: typeof title === 'string' && title.trim() ? title.trim() : null,
     description:
       typeof description === 'string' && description.trim() ? description.trim() : null,
-    imageUrl: getMediaUrl(record.image),
+    imageUrl: getMediaUrl(image),
   }
 }
 

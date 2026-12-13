@@ -442,8 +442,7 @@ export async function getHomePageData(locale: Locale): Promise<HomePageData> {
         payload
           .find({
             collection: 'projects',
-            locale,
-            fallbackLocale,
+            locale: 'all',
             where: {
               and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }],
             },
@@ -485,8 +484,7 @@ export async function getHomePageData(locale: Locale): Promise<HomePageData> {
         payload
           .find({
             collection: 'articles',
-            locale,
-            fallbackLocale,
+            locale: 'all',
             where: { _status: { equals: 'published' } },
             sort: '-publishedAt',
             limit: 3,

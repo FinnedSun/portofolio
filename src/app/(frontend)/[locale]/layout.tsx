@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 import { SUPPORTED_LOCALES, isSupportedLocale, type Locale } from '@/lib/i18n/locales'
+import { isValidExternalUrl } from '@/lib/queries/portfolio'
 import '../globals.css'
 
 const DEFAULT_CONTACT = {
@@ -37,8 +38,12 @@ async function getSiteContact(locale: Locale) {
     })
     return {
       email: settings?.email || DEFAULT_CONTACT.email,
-      linkedinUrl: settings?.linkedinUrl || DEFAULT_CONTACT.linkedinUrl,
-      githubUrl: settings?.githubUrl || DEFAULT_CONTACT.githubUrl,
+      linkedinUrl: isValidExternalUrl(settings?.linkedinUrl)
+        ? settings.linkedinUrl.trim()
+        : DEFAULT_CONTACT.linkedinUrl,
+      githubUrl: isValidExternalUrl(settings?.githubUrl)
+        ? settings.githubUrl.trim()
+        : DEFAULT_CONTACT.githubUrl,
     }
   } catch {
     return DEFAULT_CONTACT

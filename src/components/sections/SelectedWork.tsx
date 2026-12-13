@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Lock } from 'lucide-react'
 import Link from 'next/link'
+import { FallbackBadge } from '@/components/content/FallbackBadge'
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/locales'
 import type { ProjectItem } from '@/lib/queries/portfolio'
@@ -52,9 +53,12 @@ export function SelectedWork({ projects, locale, dict }: SelectedWorkProps) {
               >
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded border border-[#26292E] bg-[#111214] px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#9499A3]">
-                      {categoryLabel}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded border border-[#26292E] bg-[#111214] px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#9499A3]">
+                        {categoryLabel}
+                      </span>
+                      <FallbackBadge locale={locale} isFallback={project.isFallback} />
+                    </div>
 
                     {project.isPrivateRepo ? (
                       <span className="inline-flex items-center gap-1 rounded border border-[#26292E] bg-[#111214] px-2 py-0.5 text-[11px] text-[#9499A3]">

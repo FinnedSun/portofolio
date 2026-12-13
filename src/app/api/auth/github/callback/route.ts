@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import config from '@payload-config'
 import { NextRequest, NextResponse } from 'next/server'
 import { getFieldsToSign, getPayload, jwtSign } from 'payload'
@@ -61,7 +61,6 @@ export async function GET(req: NextRequest) {
       collection: 'users',
       data: {
         email: ghUser.email || fallbackEmail,
-        password: randomBytes(32).toString('hex'),
         githubId,
         githubUsername: ghUser.login,
         name: ghUser.name || ghUser.login,

@@ -34,7 +34,9 @@ export default async function LocaleHomePage({
     <GsapProvider>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personJsonLd).replace(/</g, '\\u003c'),
+        }}
       />
 
       <Hero settings={data.siteSettings} locale={locale} dict={dict} />

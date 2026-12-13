@@ -1,5 +1,6 @@
 import { ArrowRight, Clock } from 'lucide-react'
 import Link from 'next/link'
+import { FallbackBadge } from '@/components/content/FallbackBadge'
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/locales'
 import type { ArticleItem } from '@/lib/queries/portfolio'
@@ -72,6 +73,8 @@ export function LatestArticles({ articles, locale, dict }: LatestArticlesProps) 
                         </span>
                       </span>
                     </div>
+
+                    <FallbackBadge locale={locale} isFallback={article.isFallback} />
 
                     <h3 className="text-base font-semibold leading-snug text-[#EAECEF] transition-colors group-hover:text-[#38BDF8]">
                       <Link href={`/${locale}/articles/${article.slug}`}>{article.title}</Link>

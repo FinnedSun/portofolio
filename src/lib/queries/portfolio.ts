@@ -1,0 +1,515 @@
+import config from '@payload-config'
+import { getPayload, type Where } from 'payload'
+import type { Locale } from '@/lib/i18n/locales'
+import { SEED_SITE_SETTINGS } from '@/seed/portfolioData'
+
+export type ProjectCategory = 'fullstack' | 'ai-data' | 'government' | 'frontend'
+export type SkillCategory = 'languages-frameworks' | 'databases-tools' | 'core-competencies'
+
+export interface SiteSettingsData {
+  heroHeadline: string
+  heroSubheadline: string
+  roleTitle: string
+  aboutBio: string
+  availabilityBadge: string
+  portraitImageUrl: string
+  cvFileUrl: string | null
+  email: string
+  linkedinUrl: string
+  githubUrl: string
+}
+
+export interface ProjectItem {
+  id: string
+  title: string
+  slug: string
+  summary: string
+  caseStudyContent: unknown
+  featured: boolean
+  displayOrder: number
+  category: ProjectCategory
+  techStack: string[]
+  liveUrl: string | null
+  repoUrl: string | null
+  isPrivateRepo: boolean
+  coverImageUrl: string | null
+  galleryUrls: string[]
+  updatedAt: string | null
+}
+
+export interface ExperienceItem {
+  id: string
+  role: string
+  organization: string
+  location: string | null
+  startDate: string
+  endDate: string | null
+  isCurrent: boolean
+  highlights: string[]
+  displayOrder: number
+}
+
+export interface SkillItem {
+  id: string
+  name: string
+  category: SkillCategory
+  proficiency: string | null
+  iconName: string | null
+  displayOrder: number
+}
+
+export interface CertificateItem {
+  id: string
+  title: string
+  issuer: string
+  issuedDate: string | null
+  expiryDate: string | null
+  credentialUrl: string | null
+  certificateImageUrl: string | null
+  displayOrder: number
+}
+
+export interface TagItem {
+  id: string
+  name: string
+  slug: string
+}
+
+export interface ArticleItem {
+  id: string
+  title: string
+  slug: string
+  excerpt: string | null
+  content: unknown
+  coverImageUrl: string | null
+  tags: TagItem[]
+  readingTime: number
+  publishedAt: string | null
+  updatedAt: string | null
+}
+
+export interface HomePageData {
+  siteSettings: SiteSettingsData
+  featuredProjects: ProjectItem[]
+  experiences: ExperienceItem[]
+  skills: SkillItem[]
+  certificates: CertificateItem[]
+  latestArticles: ArticleItem[]
+}
+
+const DEFAULT_PORTRAIT_PATH = '/images/portrait-matte.png'
+
+function getFallbackLocale(locale: Locale): Locale {
+  return locale === 'en' ? 'id' : 'en'
+}
+
+export function isValidExternalUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  const trimmed = value.trim()
+  if (!trimmed) return false
+  try {
+    const parsed = new URL(trimmed)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+function getMediaUrl(media: unknown): string | null {
+  if (!media || typeof media !== 'object') return null
+  const url = (media as { url?: unknown }).url
+  return typeof url === 'string' && url.trim().length > 0 ? url.trim() : null
+}
+
+function getDefaultSiteSettings(locale: Locale): SiteSettingsData {
+  const localized = SEED_SITE_SETTINGS.locales[locale]
+  return {
+    heroHeadline: localized.heroHeadline,
+    heroSubheadline: localized.heroSubheadline,
+    roleTitle: localized.roleTitle,
+    aboutBio: localized.aboutBio,
+    availabilityBadge: localized.availabilityBadge,
+    portraitImageUrl: DEFAULT_PORTRAIT_PATH,
+    cvFileUrl: null,
+    email: SEED_SITE_SETTINGS.email,
+    linkedinUrl: SEED_SITE_SETTINGS.linkedinUrl,
+    githubUrl: SEED_SITE_SETTINGS.githubUrl,
+  }
+}
+
+function mapProjectDoc(doc: Record<string, unknown>): ProjectItem {
+  const rawStack = Array.isArray(doc.techStack) ? doc.techStack : []
+  const rawGallery = Array.isArray(doc.gallery) ? doc.gallery : []
+
+  return {
+    id: String(doc.id ?? ''),
+    title: String(doc.title ?? ''),
+    slug: String(doc.slug ?? ''),
+    summary: String(doc.summary ?? ''),
+    caseStudyContent: doc.caseStudyContent ?? null,
+    featured: Boolean(doc.featured),
+    displayOrder: typeof doc.displayOrder === 'number' ? doc.displayOrder : 0,
+    category: (doc.category as ProjectCategory) ?? 'fullstack',
+    techStack: rawStack
+      .map((item) => (item && typeof item === 'object' ? (item as { name?: unknown }).name : null))
+      .filter((name): name is string => typeof name === 'string' && name.trim().length > 0),
+    liveUrl: isValidExternalUrl(doc.liveUrl) ? doc.liveUrl.trim() : null,
+    repoUrl: isValidExternalUrl(doc.repoUrl) ? doc.repoUrl.trim() : null,
+    isPrivateRepo: Boolean(doc.isPrivateRepo),
+    coverImageUrl: getMediaUrl(doc.coverImage),
+    galleryUrls: rawGallery
+      .map((item) =>
+        item && typeof item === 'object' ? getMediaUrl((item as { image?: unknown }).image) : null,
+      )
+      .filter((url): url is string => url !== null),
+    updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
+  }
+}
+
+function mapTagDoc(doc: unknown): TagItem | null {
+  if (!doc || typeof doc !== 'object') return null
+  const record = doc as { id?: unknown; name?: unknown; slug?: unknown }
+  if (typeof record.name !== 'string' || typeof record.slug !== 'string') return null
+  return {
+    id: String(record.id ?? ''),
+    name: record.name,
+    slug: record.slug,
+  }
+}
+
+function mapArticleDoc(doc: Record<string, unknown>): ArticleItem {
+  const rawTags = Array.isArray(doc.tags) ? doc.tags : []
+
+  return {
+    id: String(doc.id ?? ''),
+    title: String(doc.title ?? ''),
+    slug: String(doc.slug ?? ''),
+    excerpt: typeof doc.excerpt === 'string' && doc.excerpt.trim() ? doc.excerpt : null,
+    content: doc.content ?? null,
+    coverImageUrl: getMediaUrl(doc.coverImage),
+    tags: rawTags.map(mapTagDoc).filter((tag): tag is TagItem => tag !== null),
+    readingTime: typeof doc.readingTime === 'number' && doc.readingTime > 0 ? doc.readingTime : 1,
+    publishedAt: typeof doc.publishedAt === 'string' ? doc.publishedAt : null,
+    updatedAt: typeof doc.updatedAt === 'string' ? doc.updatedAt : null,
+  }
+}
+
+export async function getPublishedProjects(
+  locale: Locale,
+  options?: { category?: string; featuredOnly?: boolean; limit?: number },
+): Promise<ProjectItem[]> {
+  try {
+    const payload = await getPayload({ config })
+    const conditions: Where[] = [{ _status: { equals: 'published' } }]
+
+    if (options?.featuredOnly) {
+      conditions.push({ featured: { equals: true } })
+    }
+    if (options?.category && options.category !== 'all') {
+      conditions.push({ category: { equals: options.category } })
+    }
+
+    const result = await payload.find({
+      collection: 'projects',
+      locale,
+      fallbackLocale: getFallbackLocale(locale),
+      where: conditions.length === 1 ? conditions[0] : { and: conditions },
+      sort: 'displayOrder',
+      limit: options?.limit ?? 50,
+      depth: 1,
+    })
+
+    return result.docs.map((doc) => mapProjectDoc(doc as unknown as Record<string, unknown>))
+  } catch {
+    return []
+  }
+}
+
+export async function getProjectBySlug(slug: string, locale: Locale): Promise<ProjectItem | null> {
+  try {
+    const payload = await getPayload({ config })
+    const result = await payload.find({
+      collection: 'projects',
+      locale,
+      fallbackLocale: getFallbackLocale(locale),
+      where: {
+        and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }],
+      },
+      limit: 1,
+      depth: 1,
+    })
+
+    const doc = result.docs[0]
+    if (!doc) return null
+    return mapProjectDoc(doc as unknown as Record<string, unknown>)
+  } catch {
+    return null
+  }
+}
+
+export async function getPublishedArticles(
+  locale: Locale,
+  options?: { tagSlug?: string; limit?: number },
+): Promise<ArticleItem[]> {
+  try {
+    const payload = await getPayload({ config })
+    const result = await payload.find({
+      collection: 'articles',
+      locale,
+      fallbackLocale: getFallbackLocale(locale),
+      where: { _status: { equals: 'published' } },
+      sort: '-publishedAt',
+      limit: options?.tagSlug ? 100 : (options?.limit ?? 50),
+      depth: 1,
+    })
+
+    const mapped = result.docs.map((doc) => mapArticleDoc(doc as unknown as Record<string, unknown>))
+
+    if (options?.tagSlug) {
+      const filtered = mapped.filter((article) =>
+        article.tags.some((tag) => tag.slug === options.tagSlug),
+      )
+      return options.limit ? filtered.slice(0, options.limit) : filtered
+    }
+
+    return mapped
+  } catch {
+    return []
+  }
+}
+
+export async function getArticleBySlug(slug: string, locale: Locale): Promise<ArticleItem | null> {
+  try {
+    const payload = await getPayload({ config })
+    const result = await payload.find({
+      collection: 'articles',
+      locale,
+      fallbackLocale: getFallbackLocale(locale),
+      where: {
+        and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }],
+      },
+      limit: 1,
+      depth: 1,
+    })
+
+    const doc = result.docs[0]
+    if (!doc) return null
+    return mapArticleDoc(doc as unknown as Record<string, unknown>)
+  } catch {
+    return null
+  }
+}
+
+export async function getAllTags(locale: Locale): Promise<TagItem[]> {
+  try {
+    const payload = await getPayload({ config })
+    const result = await payload.find({
+      collection: 'tags',
+      locale,
+      fallbackLocale: getFallbackLocale(locale),
+      sort: 'name',
+      limit: 100,
+      depth: 0,
+    })
+
+    return result.docs
+      .map((doc) => mapTagDoc(doc))
+      .filter((tag): tag is TagItem => tag !== null)
+  } catch {
+    return []
+  }
+}
+
+export async function getHomePageData(locale: Locale): Promise<HomePageData> {
+  const defaults = getDefaultSiteSettings(locale)
+  const fallbackLocale = getFallbackLocale(locale)
+
+  try {
+    const payload = await getPayload({ config })
+
+    const [settingsDoc, projectsRes, experiencesRes, skillsRes, certificatesRes, articlesRes] =
+      await Promise.all([
+        payload
+          .findGlobal({
+            slug: 'site-settings',
+            locale,
+            fallbackLocale,
+            depth: 1,
+          })
+          .catch(() => null),
+        payload
+          .find({
+            collection: 'projects',
+            locale,
+            fallbackLocale,
+            where: {
+              and: [{ _status: { equals: 'published' } }, { featured: { equals: true } }],
+            },
+            sort: 'displayOrder',
+            limit: 6,
+            depth: 1,
+          })
+          .catch(() => ({ docs: [] })),
+        payload
+          .find({
+            collection: 'experiences',
+            locale,
+            fallbackLocale,
+            sort: 'displayOrder',
+            limit: 20,
+            depth: 0,
+          })
+          .catch(() => ({ docs: [] })),
+        payload
+          .find({
+            collection: 'skills',
+            locale,
+            fallbackLocale,
+            sort: 'displayOrder',
+            limit: 50,
+            depth: 0,
+          })
+          .catch(() => ({ docs: [] })),
+        payload
+          .find({
+            collection: 'certificates',
+            locale,
+            fallbackLocale,
+            sort: 'displayOrder',
+            limit: 20,
+            depth: 1,
+          })
+          .catch(() => ({ docs: [] })),
+        payload
+          .find({
+            collection: 'articles',
+            locale,
+            fallbackLocale,
+            where: { _status: { equals: 'published' } },
+            sort: '-publishedAt',
+            limit: 3,
+            depth: 1,
+          })
+          .catch(() => ({ docs: [] })),
+      ])
+
+    const settingsRecord = settingsDoc as unknown as Record<string, unknown> | null
+
+    const siteSettings: SiteSettingsData = settingsRecord
+      ? {
+          heroHeadline:
+            typeof settingsRecord.heroHeadline === 'string' && settingsRecord.heroHeadline.trim()
+              ? settingsRecord.heroHeadline
+              : defaults.heroHeadline,
+          heroSubheadline:
+            typeof settingsRecord.heroSubheadline === 'string' &&
+            settingsRecord.heroSubheadline.trim()
+              ? settingsRecord.heroSubheadline
+              : defaults.heroSubheadline,
+          roleTitle:
+            typeof settingsRecord.roleTitle === 'string' && settingsRecord.roleTitle.trim()
+              ? settingsRecord.roleTitle
+              : defaults.roleTitle,
+          aboutBio:
+            typeof settingsRecord.aboutBio === 'string' && settingsRecord.aboutBio.trim()
+              ? settingsRecord.aboutBio
+              : defaults.aboutBio,
+          availabilityBadge:
+            typeof settingsRecord.availabilityBadge === 'string' &&
+            settingsRecord.availabilityBadge.trim()
+              ? settingsRecord.availabilityBadge
+              : defaults.availabilityBadge,
+          portraitImageUrl:
+            getMediaUrl(settingsRecord.portraitImage) ?? defaults.portraitImageUrl,
+          cvFileUrl: getMediaUrl(settingsRecord.cvFile),
+          email:
+            typeof settingsRecord.email === 'string' && settingsRecord.email.trim()
+              ? settingsRecord.email
+              : defaults.email,
+          linkedinUrl: isValidExternalUrl(settingsRecord.linkedinUrl)
+            ? settingsRecord.linkedinUrl.trim()
+            : defaults.linkedinUrl,
+          githubUrl: isValidExternalUrl(settingsRecord.githubUrl)
+            ? settingsRecord.githubUrl.trim()
+            : defaults.githubUrl,
+        }
+      : defaults
+
+    const experiences: ExperienceItem[] = experiencesRes.docs.map((doc) => {
+      const record = doc as unknown as Record<string, unknown>
+      const rawHighlights = Array.isArray(record.highlights) ? record.highlights : []
+      return {
+        id: String(record.id ?? ''),
+        role: String(record.role ?? ''),
+        organization: String(record.organization ?? ''),
+        location:
+          typeof record.location === 'string' && record.location.trim() ? record.location : null,
+        startDate: String(record.startDate ?? ''),
+        endDate: typeof record.endDate === 'string' && record.endDate ? record.endDate : null,
+        isCurrent: Boolean(record.isCurrent),
+        highlights: rawHighlights
+          .map((item) =>
+            item && typeof item === 'object' ? (item as { point?: unknown }).point : null,
+          )
+          .filter((point): point is string => typeof point === 'string' && point.trim().length > 0),
+        displayOrder: typeof record.displayOrder === 'number' ? record.displayOrder : 0,
+      }
+    })
+
+    const skills: SkillItem[] = skillsRes.docs.map((doc) => {
+      const record = doc as unknown as Record<string, unknown>
+      return {
+        id: String(record.id ?? ''),
+        name: String(record.name ?? ''),
+        category: (record.category as SkillCategory) ?? 'languages-frameworks',
+        proficiency:
+          typeof record.proficiency === 'string' && record.proficiency.trim()
+            ? record.proficiency
+            : null,
+        iconName:
+          typeof record.iconName === 'string' && record.iconName.trim() ? record.iconName : null,
+        displayOrder: typeof record.displayOrder === 'number' ? record.displayOrder : 0,
+      }
+    })
+
+    const certificates: CertificateItem[] = certificatesRes.docs.map((doc) => {
+      const record = doc as unknown as Record<string, unknown>
+      return {
+        id: String(record.id ?? ''),
+        title: String(record.title ?? ''),
+        issuer: String(record.issuer ?? ''),
+        issuedDate:
+          typeof record.issuedDate === 'string' && record.issuedDate ? record.issuedDate : null,
+        expiryDate:
+          typeof record.expiryDate === 'string' && record.expiryDate ? record.expiryDate : null,
+        credentialUrl: isValidExternalUrl(record.credentialUrl)
+          ? record.credentialUrl.trim()
+          : null,
+        certificateImageUrl: getMediaUrl(record.certificateImage),
+        displayOrder: typeof record.displayOrder === 'number' ? record.displayOrder : 0,
+      }
+    })
+
+    return {
+      siteSettings,
+      featuredProjects: projectsRes.docs.map((doc) =>
+        mapProjectDoc(doc as unknown as Record<string, unknown>),
+      ),
+      experiences,
+      skills,
+      certificates,
+      latestArticles: articlesRes.docs.map((doc) =>
+        mapArticleDoc(doc as unknown as Record<string, unknown>),
+      ),
+    }
+  } catch {
+    return {
+      siteSettings: defaults,
+      featuredProjects: [],
+      experiences: [],
+      skills: [],
+      certificates: [],
+      latestArticles: [],
+    }
+  }
+}

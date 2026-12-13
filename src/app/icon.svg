@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Rayhan Agung Logo</title><g transform="translate(-35.84 -43.52) scale(1.28)" fill="none">
-  
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Rayhan Agung Logo</title>
+  <rect width="256" height="256" rx="48" fill="#111214" />
+  <rect x="4" y="4" width="248" height="248" rx="44" fill="none" stroke="#26292E" stroke-width="8" />
   <!-- Horizon Arc: calm geometric dome over a single grounded bar -->
-  <path fill="#111214" d="M 32 152 A 96 96 0 0 1 224 152 Z"/>
-  <rect x="32" y="180" width="192" height="32" rx="4" fill="#111214"/>
-</g></svg>
+  <g transform="translate(128 128) scale(0.72) translate(-128 -134)" fill="#EAECEF">
+    <path d="M 32 152 A 96 96 0 0 1 224 152 Z" />
+    <rect x="32" y="180" width="192" height="32" rx="4" />
+  </g>
+</svg>

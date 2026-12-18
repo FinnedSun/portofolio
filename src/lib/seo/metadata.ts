@@ -1,7 +1,7 @@
 import type { Locale } from '@/lib/i18n/locales'
 
 export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://web-production-eb453186.up.railway.app').replace(
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.rayhanagung.my.id').replace(
     /\/+$/,
     '',
   )

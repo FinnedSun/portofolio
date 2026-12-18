@@ -18,7 +18,7 @@ function buildAlternates(baseUrl: string, path: string) {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://web-production-eb453186.up.railway.app'
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.rayhanagung.my.id'
   ).replace(/\/$/, '')
   const entries: MetadataRoute.Sitemap = []
   for (const path of ['', '/projects', '/articles']) {
